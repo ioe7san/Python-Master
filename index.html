@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Python Master Academy</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --accent: #3776ab; /* لون بايثون الرسمي */
+            --secondary: #ffd343;
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --text: #f8fafc;
+        }
+
+        body { 
+            font-family: 'Segoe UI', Roboto, sans-serif; 
+            background: var(--bg); 
+            color: var(--text);
+            margin: 0; padding: 20px;
+            display: flex; justify-content: center; align-items: center; min-height: 100vh;
+        }
+
+        .glass-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            width: 100%; max-width: 600px;
+            text-align: center;
+        }
+
+        input {
+            width: 100%; padding: 15px; margin: 20px 0;
+            background: #0f172a; border: 1px solid var(--accent);
+            border-radius: 10px; color: white; font-size: 1.1rem;
+        }
+
+        .btn-main {
+            background: linear-gradient(135deg, var(--accent), #2b5b84);
+            color: white; border: none; padding: 15px 30px;
+            border-radius: 10px; cursor: pointer; font-weight: bold; width: 100%;
+            transition: 0.3s transform;
+        }
+
+        .btn-main:hover { transform: translateY(-3px); }
+
+        /* ستايل الشهادة */
+        #certificate-container {
+            display: none;
+            padding: 40px;
+            background: white;
+            color: #1a1a1a;
+            border: 15px solid #1e293b;
+            position: relative;
+            width: 800px;
+            height: 550px;
+            margin: 20px auto;
+            text-align: center;
+            border-image: linear-gradient(45deg, #3776ab, #ffd343) 30;
+        }
+
+        .cert-header { font-size: 3rem; color: #3776ab; margin-bottom: 10px; font-family: 'Georgia', serif; }
+        .cert-title { font-size: 1.5rem; margin-bottom: 30px; border-bottom: 2px solid #eee; display: inline-block; }
+        .user-name { font-size: 2.5rem; color: #1e293b; font-weight: bold; margin: 20px 0; border-bottom: 2px solid var(--secondary); display: inline-block; }
+        
+        .stamp {
+            position: absolute; bottom: 40px; right: 40px;
+            width: 120px; height: 120px;
+            border: 4px solid #3776ab; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            transform: rotate(-15deg); opacity: 0.8;
+        }
+
+        .hidden { display: none; }
+        .progress-container { background: #334155; height: 12px; border-radius: 6px; margin: 20px 0; overflow: hidden; }
+        .progress-fill { background: var(--secondary); height: 100%; transition: 1s; width: 0%; }
+    </style>
+</head>
+<body>
+
+    <div class="glass-card" id="main-card">
+        <div id="auth-section">
+            <h1 style="color: var(--secondary);">Python Master</h1>
+            <p>أهلاً بك في أكاديمية البرمجة. يرجى إدخال اسمك الثلاثي.</p>
+            <input type="text" id="fullName" placeholder="الاسم الثلاثي بالكامل">
+            <button class="btn-main" onclick="startApp()">حفظ وبدء التعليم</button>
+        </div>
+
+        <div id="dash-section" class="hidden">
+            <h2>لوحة الطالب</h2>
+            <p id="userDisplay"></p>
+            <div class="progress-container"><div id="bar" class="progress-fill"></div></div>
+            <p>المستوى الحالي: <span id="lvText" style="color: var(--secondary);">1</span> / 100</p>
+            <button class="btn-main" onclick="runExam()">بدء اختبار المستوى</button>
+        </div>
+    </div>
+
+    <div id="certificate-container">
+        <div class="cert-header">PYTHON MASTER</div>
+        <div class="cert-title">CERTIFICATE OF COMPLETION</div>
+        <p>This is to certify that</p>
+        <div class="user-name" id="cert-user">اسم المستخدم</div>
+        <p>has successfully completed the 100-Level Python Professional Course</p>
+        <p>Final Grade: <strong id="cert-gradeText"></strong></p>
+        <p>Date: <span id="cert-date"></span></p>
+        
+        <div class="stamp">
+            <span style="color:#3776ab; font-weight:bold; font-size: 0.8rem; text-align:center;">OFFICIAL<br>PYTHON<br>SEAL</span>
+        </div>
+    </div>
+
+<script>
+    // تهيئة البيانات
+    let user = localStorage.getItem('py_master_user') || "";
+    let level = parseInt(localStorage.getItem('py_master_lv')) || 1;
+    let totalGrades = JSON.parse(localStorage.getItem('py_grades')) || [];
+
+    if(user) { updateUI(); }
+
+    function startApp() {
+        let name = document.getElementById('fullName').value;
+        if(name.length < 10) return alert("الرجاء كتابة الاسم الثلاثي");
+        user = name;
+        localStorage.setItem('py_master_user', name);
+        localStorage.setItem('py_master_lv', level);
+        updateUI();
+    }
+
+    function updateUI() {
+        document.getElementById('auth-section').classList.add('hidden');
+        document.getElementById('dash-section').classList.remove('hidden');
+        document.getElementById('userDisplay').innerText = `مرحباً بك: ${user}`;
+        document.getElementById('lvText').innerText = level;
+        document.getElementById('bar').style.width = level + "%";
+        
+        if(level >= 100) {
+            generateFinalCertificate();
+        }
+    }
+
+    function runExam() {
+        // محاكاة سريعة للامتحان (يمكنك دمج كود الأسئلة السابق هنا)
+        let score = Math.floor(Math.random() * 40) + 60; // درجة عشوائية بين 60 و 100
+        if(score >= 80) {
+            alert(`نجحت بمعدل ${score}%! انتقلت للمستوى التالي.`);
+            level += 5;
+            totalGrades.push(score);
+            localStorage.setItem('py_master_lv', level);
+            localStorage.setItem('py_grades', JSON.stringify(totalGrades));
+            updateUI();
+        } else {
+            alert(`درجتك ${score}%. راسب، أعد الدراسة وامتحن لاحقاً بنموذج أسئلة جديد.`);
+        }
+    }
+
+    function generateFinalCertificate() {
+        document.getElementById('main-card').classList.add('hidden');
+        const cert = document.getElementById('certificate-container');
+        cert.style.display = 'block';
+        
+        // حساب المعدل النهائي
+        let avg = totalGrades.length > 0 ? (totalGrades.reduce((a,b) => a+b) / totalGrades.length).toFixed(1) : 85;
+        
+        document.getElementById('cert-user').innerText = user.toUpperCase();
+        document.getElementById('cert-gradeText').innerText = avg + "%";
+        document.getElementById('cert-date').innerText = new Date().toLocaleDateString('en-US');
+
+        // خيار تحميل الشهادة كصورة
+        setTimeout(() => {
+            alert("مبروك! لقد أصبحت بايثون ماستر. يمكنك الآن تصوير الشاشة أو طباعة الشهادة.");
+        }, 1000);
+    }
+</script>
+</body>
+</html>
